@@ -104,6 +104,17 @@ No `npm` app/build applies to this stdlib Python plugin.
 - **0.4.0:** opt-in gateway `carryover` (submitted to the catalog; withdrawn in 0.4.1 because it relied on private gateway methods); supported floor corrected to 0.22.2.
 - **0.3.0:** removed relay/automatic subprocess restarts; old relay settings normalize to handoff with one migration event. Explicit `context_limit` replaces automatic model-context lookup.
 
+## Works with
+
+Handydandy is one part of an operator layer for Hermes Agent, built by Deploy Axiom. Each plugin installs on its own and none requires another. Together they cover a working agent from first reply to finished task:
+
+- [Standing](https://github.com/percyhendrux123-prog/hermes-standing): earned trust. A worker's proven record sets what still needs your approval, and a task is not done until a check passes.
+- [Axioma](https://github.com/percyhendrux123-prog/hermes-axioma): marks the few phrases in a reply that should change your decision, and shows an advisory card before a risky call.
+- [Tripwire](https://github.com/percyhendrux123-prog/hermes-tripwire): logs every refusal, so you know when an agent was told no.
+- **Handydandy** (this plugin): session-size notices and structured handoffs, so long sessions stop carrying the whole chat.
+- [Gatekeeper](https://github.com/percyhendrux123-prog/hermes-gatekeeper): owner-configured policy checks on recognized outbound messaging calls.
+- [Chiron](https://github.com/percyhendrux123-prog/hermes-chiron): reads your level per topic from your own words and adjusts how the agent talks to you.
+
 ## License
 
 MIT
