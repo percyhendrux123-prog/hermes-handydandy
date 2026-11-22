@@ -1,5 +1,7 @@
 # handydandy
 
+> **Part of the seat**, a collection of Hermes plugins that work together: watch, decide, act, prove, hand off. This one covers **hand off**: long sessions end with a handoff. [See the whole collection](https://github.com/percyhendrux123-prog#the-seat-a-collection-of-hermes-plugins).
+
 **Keep the thread. Stop carrying the whole chat.** A Hermes plugin by Deploy Axiom. MIT. Version 0.4.1.
 
 Gateway conversations stay attached to the same session until they are explicitly reset. Users who never type `/new` can keep sending a growing context on every turn. In one observed deployment:
