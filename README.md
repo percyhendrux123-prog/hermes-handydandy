@@ -27,6 +27,10 @@ The automatic `carryover` mode from 0.4.0 has been **removed** until Hermes offe
 
 If your config still says `mode: carryover`, HandyDandy runs as `handoff`, logs one `carryover_removed` event and one warning, and does not crash. Session state saved by 0.4.0 loads as manual handoff; no seed from an old session is injected.
 
+## Grok Build
+
+On Grok: `/handoff` drafts the same five-section note on request. Review it and start a fresh session yourself. There is no automatic size monitoring, notice, context injection, restart, or approval carryover in Grok.
+
 ## Install and configure
 
 ```bash

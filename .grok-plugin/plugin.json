@@ -1,0 +1,9 @@
+{
+  "name": "axiom-handydandy",
+  "version": "0.1.0",
+  "description": "Manual structured handoff for a fresh Grok session. No automatic notices or session reset.",
+  "author": { "name": "Deploy Axiom" },
+  "repository": "https://github.com/percyhendrux123-prog/hermes-handydandy",
+  "license": "MIT",
+  "skills": "./grok-skills"
+}
