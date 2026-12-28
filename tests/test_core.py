@@ -111,6 +111,30 @@ def test_under_limits_does_nothing(tmp_path):
     assert eng.on_pre_llm_call(session_id="s1") is None
 
 
+@pytest.mark.parametrize("platform", ["kanban", "cron", "subagent"])
+def test_worker_runs_never_promise_a_handoff_file(tmp_path, platform):
+    eng, *_ = make(tmp_path, mode="handoff")
+    assert turn(eng, "w1", 120_000, 90, platform=platform) is None  # no footer, no path
+    assert eng.on_pre_llm_call(session_id="w1") is None  # no write-a-handoff injection
+    assert turn(eng, "w1", 130_000, 95, platform=platform) is None
+    log = (eng.log_file).read_text()
+    assert '"event": "armed"' in log and '"worker": true' in log  # crossing still recorded
+
+
+def test_human_platform_still_gets_handoff_footer(tmp_path):
+    eng, *_ = make(tmp_path, mode="handoff")
+    out = turn(eng, "d1", 120_000, 90, platform="desktop")
+    assert out and str(eng.sessions["d1"]["handoff_path"]) in out
+    assert eng.on_pre_llm_call(session_id="d1") is not None
+
+
+def test_paths_sit_alone_in_code_blocks_so_they_copy_in_one_tap(tmp_path):
+    eng, *_ = make(tmp_path, mode="handoff")
+    out = turn(eng, "d2", 120_000, 90, platform="desktop")
+    path = str(eng.sessions["d2"]["handoff_path"])
+    assert f"```\n{path}\n```" in out and f"```\nfrom handoff {path}\n```" in out
+
+
 def test_each_threshold_fires():
     s = core.Settings()
     assert core.crossed(100_000, 1, None, s)

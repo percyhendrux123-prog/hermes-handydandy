@@ -133,14 +133,19 @@ def handoff_path(handoff_dir: Path, profile: str, session_id: str, now: Optional
     return handoff_dir / f"HANDOFF-{now:%Y-%m-%d}-{prof}-{sid}.md"
 
 
+# Sessions that end with their job (no human "next message"): never promise them a handoff file.
+WORKER_PLATFORMS = frozenset({"kanban", "cron", "subagent"})
+
+
 def notice_text(mode: str, reasons: list[str], path: Path) -> str:
     why = "; ".join(reasons)
     if mode == "advise":
         tail = ("Finish the current task, write a handoff if the work continues, "
                 "then start a fresh session with /new.")
     else:
-        tail = (f"On your next message the agent will finish that request, then write a handoff to "
-                f"{path}. Start a fresh session from it with: from handoff {path}")
+        tail = (f"On your next message the agent will finish that request, then write a handoff to:\n\n"
+                f"```\n{path}\n```\n\nStart a fresh session from it with:\n\n"
+                f"```\nfrom handoff {path}\n```")
     return f"\n\n---\n{NOTICE_MARK} This session is getting long ({why}). {tail}"
 
 
@@ -152,7 +157,8 @@ def handoff_instruction(path: Path, reasons: list[str]) -> str:
         "session, not as a recap, with these sections: Standing orders and approvals still in force; "
         "State of each workstream (with file paths and ids); Open items and who owns them; "
         "Next action; What was not touched. Never copy secret values into it. After writing it, "
-        f"tell the user in one line that the handoff is at {path}."
+        "end your reply with the handoff path alone in a fenced code block, then the line "
+        f"`from handoff {path}` in its own fenced code block, so the user can copy each with one tap."
     )
 
 
@@ -372,11 +378,20 @@ class Engine:
                 return None
             hdir = Path(os.path.expanduser(s.handoff_dir)) if s.handoff_dir else self.hermes_home / "handoffs"
             hp = handoff_path(hdir, self.profile_fn(), session_id)
-            st.update(armed_at=self.clock(), handoff_path=str(hp), reasons=reasons, mode=mode)
+            worker = (platform or st.get("platform", "")) in WORKER_PLATFORMS
+            if worker:
+                # Kanban/cron/subagent runs end when their job ends: no "next message" ever comes, so
+                # a promised handoff file would never be written. Their card/job result is the
+                # handoff. Record the crossing (metrics read it) but stay silent and never inject.
+                mode = "advise"
+            st.update(armed_at=self.clock(), handoff_path=str(hp), reasons=reasons, mode=mode,
+                      worker=worker)
             if not self._save():
                 return None
             self.log("armed", session_id=session_id, mode=mode, reasons=reasons, platform=platform,
-                     handoff=str(hp))
+                     handoff=str(hp), worker=worker)
+            if worker:
+                return None
             return response_text + notice_text(mode, reasons, hp)
 
     def on_pre_llm_call(self, session_id: str = "", **_: Any) -> Optional[dict]:

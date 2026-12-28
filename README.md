@@ -2,7 +2,7 @@
 
 > **Part of the seat**, a collection of Hermes plugins that work together: watch, decide, act, prove, hand off. This one covers **hand off**: long sessions end with a handoff. [See the whole collection](https://github.com/percyhendrux123-prog#the-seat-a-collection-of-hermes-plugins).
 
-**Keep the thread. Stop carrying the whole chat.** A Hermes plugin by Deploy Axiom. MIT. Version 0.4.1.
+**Keep the thread. Stop carrying the whole chat.** A Hermes plugin by Deploy Axiom. MIT. Version 0.4.2.
 
 Gateway conversations stay attached to the same session until they are explicitly reset. Users who never type `/new` can keep sending a growing context on every turn. In one observed deployment:
 
@@ -15,9 +15,11 @@ That is an input-share observation, not a measured savings claim. HandyDandy wat
 | Mode | What happens |
 |---|---|
 | `advise` (default) | One threshold notice: finish up and start `/new` yourself. |
-| `handoff` | On your next message, the agent is asked to finish the request and write a handoff. Start the next session yourself with `from handoff <path>`. |
+| `handoff` | On your next message, the agent is asked to finish the request and write a handoff. Start the next session yourself with `from handoff <path>`. The path and that line come in their own code blocks, ready to copy. |
 
 HandyDandy does not call a model directly. Handoff writing uses an existing agent turn and normal tool approvals. This is an instruction, **not a guarantee** that a model writes a file. If it refuses, lacks file tools or awaits approval, HandyDandy keeps asking on later turns. It never discards, rewrites or re-sends a message, and it never resets a session.
+
+Kanban, cron and subagent runs end with their job, so nothing is promised or written there; the size crossing is only logged.
 
 The handoff instruction asks for five sections: standing orders/approvals; workstream state and paths/IDs; open items/owners; next action; what was not touched. This is not a security sanitizer: review handoffs before sharing them.
 
@@ -106,6 +108,7 @@ No `npm` app/build applies to this stdlib Python plugin.
 
 ## Changelog
 
+- **0.4.2:** Kanban, cron and subagent runs no longer get a handoff notice or instruction: they end with their job, so the promised file was never written. The crossing is still logged. The path and the `from handoff` line come in their own code blocks.
 - **0.4.1:** removed `carryover` mode and the `pre_gateway_dispatch`/`on_session_reset` hooks, so no private gateway methods are used; saved `carryover` settings fall back to `handoff` with one logged event. Behaviour settings moved to `config.yaml`; `HANDYDANDY_*` environment variables are a deprecated fallback with one warning.
 - **0.4.0:** opt-in gateway `carryover` (submitted to the catalog; withdrawn in 0.4.1 because it relied on private gateway methods); supported floor corrected to 0.22.2.
 - **0.3.0:** removed relay/automatic subprocess restarts; old relay settings normalize to handoff with one migration event. Explicit `context_limit` replaces automatic model-context lookup.
